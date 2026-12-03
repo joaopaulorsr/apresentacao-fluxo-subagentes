@@ -111,3 +111,7 @@ td.vazio { color: var(--suave); text-align: center; padding: 1.5rem; }
   border: 1px solid var(--destaque);
 }
 #agenda-conteudo .erro { color: var(--erro); }
+
+@media (max-width: 480px) {
+  .linha, .linha-agenda { grid-template-columns: 1fr; }
+}
