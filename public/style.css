@@ -115,3 +115,8 @@ td.vazio { color: var(--suave); text-align: center; padding: 1.5rem; }
 @media (max-width: 480px) {
   .linha, .linha-agenda { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 480px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  section { overflow-x: auto; }
+}
