@@ -31,7 +31,7 @@ function listarReservas() {
 // Regra: ver docs/especificacao.md, Parte B, critérios 1 a 3.
 function agendaDoDia({ salaId, data }) {
   if (!FORMATO_DATA.test(data || '')) {
-    throw new ErroValidacao('Informe a data no formato AAAA-MM-DD.');
+    throw new ErroValidacao('Informe a data no formato AAAA-MM-DD, por exemplo 2026-12-10.');
   }
   const sala = buscarSala(salaId); // lança 404 se a sala não existe
 
