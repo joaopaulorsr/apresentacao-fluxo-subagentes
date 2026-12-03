@@ -93,6 +93,7 @@ elForm.addEventListener('submit', async (evento) => {
     elMensagem.className = 'ok';
     elForm.reset();
     renderizarReservas(await api('/api/reservas'));
+    document.dispatchEvent(new Event('reserva-criada'));
   } catch (erro) {
     elMensagem.textContent = erro.message;
     elMensagem.className = 'erro';

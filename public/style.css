@@ -88,3 +88,35 @@ table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borda); }
 th { color: var(--suave); font-weight: 500; }
 td.vazio { color: var(--suave); text-align: center; padding: 1.5rem; }
+
+/* Agenda do dia */
+.linha-agenda { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 0.75rem; }
+.lista-agenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.horario-ocupado {
+  border: 1px solid var(--erro);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  color: var(--erro);
+}
+.horario-livre {
+  width: 100%;
+  text-align: left;
+  background: var(--cartao);
+  color: var(--destaque);
+  border: 1px solid var(--destaque);
+}
+.botao-secundario {
+  background: var(--cartao);
+  color: var(--destaque);
+  border: 1px solid var(--destaque);
+}
+#agenda-conteudo .erro { color: var(--erro); }
+
+@media (max-width: 480px) {
+  .linha, .linha-agenda { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  section { overflow-x: auto; }
+}
