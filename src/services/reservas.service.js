@@ -12,6 +12,8 @@ const { buscarSala } = require('./salas.service');
 
 // Formato aceito para início/fim: "AAAA-MM-DDTHH:MM" (horário local, sem fuso).
 const FORMATO_DATA_HORA = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+// Formato aceito para consultar um dia: "AAAA-MM-DD".
+const FORMATO_DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 // ─────────────────────────────────────────────
 // Consultas
@@ -22,6 +24,20 @@ function listarReservas() {
   return store
     .ler()
     .reservas.slice()
+    .sort((a, b) => a.inicio.localeCompare(b.inicio));
+}
+
+// Lista as reservas de uma sala em um dia (AAAA-MM-DD), ordenadas por início.
+// Regra: ver docs/especificacao.md, Parte B, critérios 1 a 3.
+function agendaDoDia({ salaId, data }) {
+  if (!FORMATO_DATA.test(data || '')) {
+    throw new ErroValidacao('Informe a data no formato AAAA-MM-DD.');
+  }
+  const sala = buscarSala(salaId); // lança 404 se a sala não existe
+
+  return store
+    .ler()
+    .reservas.filter((r) => r.salaId === sala.id && r.inicio.slice(0, 10) === data)
     .sort((a, b) => a.inicio.localeCompare(b.inicio));
 }
 
@@ -69,4 +85,4 @@ function criarReserva(dados) {
   return reserva;
 }
 
-module.exports = { criarReserva, listarReservas };
+module.exports = { agendaDoDia, criarReserva, listarReservas };
