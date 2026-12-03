@@ -7,7 +7,7 @@
 // Hoje o sistema NÃO impede duas reservas no mesmo horário — esse é o "bug" que o pedido resolve.
 
 const store = require('../store');
-const { ErroValidacao } = require('../erros');
+const { ErroConflito, ErroValidacao } = require('../erros');
 const { buscarSala } = require('./salas.service');
 
 // Formato aceito para início/fim: "AAAA-MM-DDTHH:MM" (horário local, sem fuso).
@@ -46,7 +46,7 @@ function agendaDoDia({ salaId, data }) {
 // ─────────────────────────────────────────────
 
 // Valida os campos básicos de uma nova reserva.
-// Não verifica conflito com outras reservas (ainda).
+// O conflito com outras reservas é checado em validarSemConflito.
 function validarDadosBasicos({ salaId, titulo, responsavel, inicio, fim }) {
   if (!salaId) throw new ErroValidacao('Informe a sala.');
   if (!titulo || !titulo.trim()) throw new ErroValidacao('Informe o título da reunião.');
@@ -63,12 +63,30 @@ function validarDadosBasicos({ salaId, titulo, responsavel, inicio, fim }) {
   }
 }
 
+// Formata "AAAA-MM-DDTHH:MM" como "DD/MM/AAAA".
+function formatarData(dataHora) {
+  return dataHora.slice(0, 10).split('-').reverse().join('/');
+}
+
+// Recusa a reserva se ela se sobrepõe a outra da mesma sala.
+// Regra: ver docs/especificacao.md, Parte A. Encostar (fim == início) não conflita.
+function validarSemConflito({ salaId, inicio, fim }, reservas) {
+  const ocupada = reservas.find(
+    (r) => r.salaId === salaId && inicio < r.fim && fim > r.inicio
+  );
+  if (!ocupada) return;
+  throw new ErroConflito(
+    `Sala ocupada de ${ocupada.inicio.slice(11)} às ${ocupada.fim.slice(11)} em ${formatarData(ocupada.inicio)}. Escolha outro horário livre ou outra sala.`
+  );
+}
+
 // Cria uma reserva e devolve o registro salvo.
 function criarReserva(dados) {
   validarDadosBasicos(dados);
   const sala = buscarSala(dados.salaId); // lança 404 se a sala não existe
 
   const db = store.ler();
+  validarSemConflito({ salaId: sala.id, inicio: dados.inicio, fim: dados.fim }, db.reservas);
   const proximoId = db.reservas.reduce((max, r) => Math.max(max, r.id), 0) + 1;
 
   const reserva = {
